@@ -20,7 +20,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Build AxoPet.app (Release)
         run: |
@@ -33,7 +33,7 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent AxoPet.app dist/AxoPet-macOS.zip
 
       - name: Upload AxoPet macOS Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: AxoPet-macOS
           path: dist/AxoPet-macOS.zip
