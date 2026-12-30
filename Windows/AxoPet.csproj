@@ -11,6 +11,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
     <Version>6.0.0</Version>
     <AssemblyVersion>6.0.0.0</AssemblyVersion>
     <FileVersion>6.0.0.0</FileVersion>
@@ -24,25 +25,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Share single source of truth from ../assets/ -->
-    <Content Include="..\assets\axolotl_spritesheet.png" Link="assets\axolotl_spritesheet.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="..\assets\activities_spritesheet.png" Link="assets\activities_spritesheet.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="..\assets\cosmetics.png" Link="assets\cosmetics.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="..\assets\nav_icons.png" Link="assets\nav_icons.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="..\assets\ui_icons.png" Link="assets\ui_icons.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="..\assets\sfx\*.wav" Link="assets\sfx\%(Filename)%(Extension)">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+    <!-- Embed all Krita PNG spritesheets & MJSFX WAV audio directly inside AxoPet.exe (0 external files/DLLs!) -->
+    <EmbeddedResource Include="..\assets\axolotl_spritesheet.png" LogicalName="assets/axolotl_spritesheet.png" />
+    <EmbeddedResource Include="..\assets\activities_spritesheet.png" LogicalName="assets/activities_spritesheet.png" />
+    <EmbeddedResource Include="..\assets\cosmetics.png" LogicalName="assets/cosmetics.png" />
+    <EmbeddedResource Include="..\assets\nav_icons.png" LogicalName="assets/nav_icons.png" />
+    <EmbeddedResource Include="..\assets\ui_icons.png" LogicalName="assets/ui_icons.png" />
+    <EmbeddedResource Include="..\assets\sfx\*.wav" LogicalName="assets/sfx/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

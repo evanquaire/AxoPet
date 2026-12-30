@@ -27,24 +27,26 @@ jobs:
       - name: Build & Verify (Release)
         run: dotnet build Windows/AxoPet.csproj -c Release -warnaserror:CS8600,CS8602,CS8604
 
-      - name: Publish Portable Self-Contained (win-x64)
+      - name: Publish Portable Single-File EXE (win-x64, zero DLLs)
         run: |
           dotnet publish Windows/AxoPet.csproj `
             -c Release `
             -r win-x64 `
             --self-contained true `
-            -p:PublishSingleFile=false `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:IncludeAllContentForSelfExtract=true `
             -p:DebugType=None `
             -p:DebugSymbols=false `
             -o dist/AxoPet-Windows-Portable
 
-      - name: Publish Lightweight Framework-Dependent (win-x64)
+      - name: Publish Lightweight Single-File EXE (win-x64, zero DLLs)
         run: |
           dotnet publish Windows/AxoPet.csproj `
             -c Release `
             -r win-x64 `
             --self-contained false `
-            -p:PublishSingleFile=false `
+            -p:PublishSingleFile=true `
             -p:DebugType=None `
             -p:DebugSymbols=false `
             -o dist/AxoPet-Windows-Light
@@ -53,10 +55,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: AxoPet-Windows-Portable
-          path: dist/AxoPet-Windows-Portable
+          path: dist/AxoPet-Windows-Portable/AxoPet.exe
 
       - name: Upload AxoPet Lightweight Artifact
         uses: actions/upload-artifact@v7
         with:
           name: AxoPet-Windows-Light
-          path: dist/AxoPet-Windows-Light
+          path: dist/AxoPet-Windows-Light/AxoPet.exe

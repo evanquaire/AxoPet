@@ -75,7 +75,8 @@ namespace AxoPet.Services
     /// </summary>
     public sealed class HotKeyManager : IDisposable
     {
-        public static HotKeyManager Shared { get; } = new();
+        private static readonly Lazy<HotKeyManager> LazyInstance = new(() => new HotKeyManager());
+        public static HotKeyManager Shared => LazyInstance.Value;
 
         public event Action<AxoHotKeyAction>? ActionTriggered;
         public int RegisteredCount { get; private set; }

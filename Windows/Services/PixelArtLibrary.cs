@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -124,21 +125,10 @@ namespace AxoPet.Services
 
     public sealed class PixelArtLibrary
     {
-        public static PixelArtLibrary Shared { get; } = new();
-
         public const int SpriteWidth = 48;
         public const int SpriteHeight = 32;
 
-        private readonly Dictionary<AxoSpriteFrame, BitmapSource> _baseAxoCache = new();
-        private readonly Dictionary<AxoMorph, Dictionary<AxoSpriteFrame, BitmapSource>> _morphAxoCache = new();
-        private BitmapSource? _silhouetteCache;
-        private readonly Dictionary<ParticleSprite, BitmapSource> _particleCache = new();
-        private readonly Dictionary<UIIcon, BitmapSource> _uiIconCache = new();
-        private readonly Dictionary<NavIcon, BitmapSource> _navIconCache = new();
-        private readonly Dictionary<AxoCosmetic, BitmapSource> _cosmeticCache = new();
-        private readonly Dictionary<AxoCosmetic, BitmapSource> _cosmeticPreviewCache = new();
-        private readonly BitmapSource _placeholder;
-
+        // IMPORTANT: Static dictionaries MUST be declared BEFORE LazyInstance/Shared in C#!
         private static readonly Dictionary<char, (byte R, byte G, byte B, byte A)> ParticlePalette = new()
         {
             ['.'] = (0, 0, 0, 0),
@@ -161,6 +151,19 @@ namespace AxoPet.Services
             ['Y'] = (255, 250, 214, 255),
             ['C'] = (112, 248, 255, 255)
         };
+
+        private static readonly Lazy<PixelArtLibrary> LazyInstance = new(() => new PixelArtLibrary());
+        public static PixelArtLibrary Shared => LazyInstance.Value;
+
+        private readonly Dictionary<AxoSpriteFrame, BitmapSource> _baseAxoCache = new();
+        private readonly Dictionary<AxoMorph, Dictionary<AxoSpriteFrame, BitmapSource>> _morphAxoCache = new();
+        private BitmapSource? _silhouetteCache;
+        private readonly Dictionary<ParticleSprite, BitmapSource> _particleCache = new();
+        private readonly Dictionary<UIIcon, BitmapSource> _uiIconCache = new();
+        private readonly Dictionary<NavIcon, BitmapSource> _navIconCache = new();
+        private readonly Dictionary<AxoCosmetic, BitmapSource> _cosmeticCache = new();
+        private readonly Dictionary<AxoCosmetic, BitmapSource> _cosmeticPreviewCache = new();
+        private readonly BitmapSource _placeholder;
 
         private PixelArtLibrary()
         {
@@ -309,21 +312,54 @@ namespace AxoPet.Services
             return null;
         }
 
+        private static Stream? OpenEmbeddedAsset(string fileName)
+        {
+            var asm = Assembly.GetExecutingAssembly();
+            var direct = asm.GetManifestResourceStream($"assets/{fileName}");
+            if (direct != null) return direct;
+
+            foreach (var name in asm.GetManifestResourceNames())
+            {
+                if (name.EndsWith(fileName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return asm.GetManifestResourceStream(name);
+                }
+            }
+            return null;
+        }
+
         private static BitmapSource? LoadPngBgra32(string fileName)
         {
+            // 1. Prefer embedded resource inside AxoPet.exe (zero external files required!)
+            using var resStream = OpenEmbeddedAsset(fileName);
+            if (resStream != null)
+            {
+                var bi = new BitmapImage();
+                bi.BeginInit();
+                bi.StreamSource = resStream;
+                bi.CacheOption = BitmapCacheOption.OnLoad;
+                bi.EndInit();
+                bi.Freeze();
+
+                var converted = new FormatConvertedBitmap(bi, PixelFormats.Bgra32, null, 0);
+                converted.Freeze();
+                return converted;
+            }
+
+            // 2. Fallback to disk file during local dev
             string? path = LocateAssetFile(fileName);
             if (path == null) return null;
 
-            var bi = new BitmapImage();
-            bi.BeginInit();
-            bi.UriSource = new Uri(path, UriKind.Absolute);
-            bi.CacheOption = BitmapCacheOption.OnLoad;
-            bi.EndInit();
-            bi.Freeze();
+            var diskBi = new BitmapImage();
+            diskBi.BeginInit();
+            diskBi.UriSource = new Uri(path, UriKind.Absolute);
+            diskBi.CacheOption = BitmapCacheOption.OnLoad;
+            diskBi.EndInit();
+            diskBi.Freeze();
 
-            var converted = new FormatConvertedBitmap(bi, PixelFormats.Bgra32, null, 0);
-            converted.Freeze();
-            return converted;
+            var diskConverted = new FormatConvertedBitmap(diskBi, PixelFormats.Bgra32, null, 0);
+            diskConverted.Freeze();
+            return diskConverted;
         }
 
         private static BitmapSource CropFrozen(BitmapSource sheet, Int32Rect rect)

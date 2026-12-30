@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Windows.Media;
 using AxoPet.Models;
 
@@ -92,7 +93,8 @@ namespace AxoPet.Services
     /// </summary>
     public sealed class SoundManager
     {
-        public static SoundManager Shared { get; } = new();
+        private static readonly Lazy<SoundManager> LazyInstance = new(() => new SoundManager());
+        public static SoundManager Shared => LazyInstance.Value;
 
         private bool _isEnabled = PetPreferences.Shared.IsSoundEnabled;
         public bool IsEnabled
@@ -127,8 +129,41 @@ namespace AxoPet.Services
             LocateSoundFiles();
         }
 
+        private static Stream? OpenEmbeddedWav(Assembly asm, string wavName)
+        {
+            var direct = asm.GetManifestResourceStream($"assets/sfx/{wavName}");
+            if (direct != null) return direct;
+
+            foreach (var name in asm.GetManifestResourceNames())
+            {
+                if (name.EndsWith(wavName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return asm.GetManifestResourceStream(name);
+                }
+            }
+            return null;
+        }
+
         private void LocateSoundFiles()
         {
+            var asm = Assembly.GetExecutingAssembly();
+            string cacheDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "AxoPet",
+                "sfx_v6"
+            );
+
+            try
+            {
+                Directory.CreateDirectory(cacheDir);
+            }
+            catch
+            {
+                // Fallback to temp directory if LocalApplicationData is unavailable
+                cacheDir = Path.Combine(Path.GetTempPath(), "AxoPet_sfx_v6");
+                try { Directory.CreateDirectory(cacheDir); } catch { }
+            }
+
             string baseDir = AppContext.BaseDirectory;
             string[] candidateDirs =
             {
@@ -139,9 +174,33 @@ namespace AxoPet.Services
 
             foreach (var effect in AxoSoundEffectExtensions.All)
             {
+                string wavName = $"{effect.FileName()}.wav";
+
+                // 1. Extract embedded WAV resource once so single-file AxoPet.exe needs zero external folders!
+                using var resStream = OpenEmbeddedWav(asm, wavName);
+                if (resStream != null)
+                {
+                    try
+                    {
+                        string cachedPath = Path.Combine(cacheDir, wavName);
+                        if (!File.Exists(cachedPath) || new FileInfo(cachedPath).Length != resStream.Length)
+                        {
+                            using var fs = File.Create(cachedPath);
+                            resStream.CopyTo(fs);
+                        }
+                        _soundUris[effect] = new Uri(cachedPath, UriKind.Absolute);
+                        continue;
+                    }
+                    catch
+                    {
+                        // Fall through to disk search
+                    }
+                }
+
+                // 2. Fallback to disk file during local dev
                 foreach (var dir in candidateDirs)
                 {
-                    string path = Path.Combine(dir, $"{effect.FileName()}.wav");
+                    string path = Path.Combine(dir, wavName);
                     if (File.Exists(path))
                     {
                         _soundUris[effect] = new Uri(path, UriKind.Absolute);

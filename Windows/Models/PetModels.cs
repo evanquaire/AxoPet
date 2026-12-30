@@ -882,7 +882,8 @@ namespace AxoPet.Models
 
     public sealed class PetPreferences
     {
-        public static PetPreferences Shared { get; } = new();
+        private static readonly Lazy<PetPreferences> LazyInstance = new(() => new PetPreferences());
+        public static PetPreferences Shared => LazyInstance.Value;
 
         private readonly string _filePath;
         private readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };

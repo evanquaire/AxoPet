@@ -13,8 +13,8 @@
    - Télécharge **`AxoPet-Windows-Portable.zip`** *(recommandé : autonome, aucun logiciel à installer)*.
      - *(Optionnel : `AxoPet-Windows-Light.zip` est plus léger, mais nécessite [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).)*
 2. **Extraire l'archive :**
-   - Fais un **clic droit** sur le `.zip` → **Extraire tout…** dans un dossier permanent (ex. `C:\Users\TonNom\AxoPet\`).
-   - ⚠️ **Important :** ne lance pas `AxoPet.exe` directement depuis l'aperçu du `.zip`, et garde bien le dossier `assets\` dans le même dossier que `AxoPet.exe`.
+   - Décompresse le `.zip` où tu veux (ex. sur ton Bureau ou dans `C:\Users\TonNom\AxoPet\`).
+   - Tu obtiens **un seul fichier unique et propre : `AxoPet.exe`** (tous les sprites, icônes, bruitages et bibliothèques sont directement intégrés dedans, aucun fichier `.dll` ni dossier externe requis !).
 3. **Premier lancement :**
    - Double-clique sur **`AxoPet.exe`**.
    - Si Windows affiche l'avertissement *« Windows a protégé votre ordinateur »* (application indépendante non signée commercialement) : clique sur **Informations complémentaires** puis **Exécuter quand même**.

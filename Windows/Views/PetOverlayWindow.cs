@@ -25,6 +25,7 @@ namespace AxoPet.Views
         public bool IsCurrentlyDragging => _isDraggingPet;
 
         // Cached brushes & pens for zero per-frame allocations
+        private static readonly Brush HitPadBrush = CreateFrozenBrush(Color.FromArgb(1, 0, 0, 0));
         private static readonly Brush BannerFillBrush = CreateFrozenBrush(Color.FromArgb(235, 37, 33, 50));
         private static readonly Pen BannerStrokePen = CreateFrozenPen(Color.FromArgb(192, 225, 89, 140), 1.2);
         private static readonly Brush BannerTextBrush = CreateFrozenBrush(Color.FromArgb(255, 255, 235, 245));
@@ -120,12 +121,19 @@ namespace AxoPet.Views
 
             if (_screenBoundsPx.IntersectsWith(petBoundsApprox))
             {
+                // Sub-perceptual 1/255 alpha hit-pad over the pet hitbox so Win32 layered window alpha testing
+                // never drops clicks or drags between gills/legs!
+                var hitPad = _sim.PetHitRect;
+                hitPad.Inflate(6 * dScale, 6 * dScale);
+                dc.DrawRoundedRectangle(HitPadBrush, null, hitPad, 12 * dScale, 12 * dScale);
+
                 var currentFrame = _sim.CurrentSpriteFrame;
                 var axoImg = PixelArtLibrary.Shared.Image(currentFrame, _sim.Morph);
                 double flipX = _sim.ShouldFlipHorizontally ? -1.0 : 1.0;
 
                 dc.PushTransform(new TranslateTransform(_sim.Position.X, _sim.Position.Y));
-                if (Math.Abs(_sim.RotationAngle) > 0.0001)
+                bool pushedRotate = Math.Abs(_sim.RotationAngle) > 0.0001;
+                if (pushedRotate)
                 {
                     dc.PushTransform(new RotateTransform(_sim.RotationAngle * (180.0 / Math.PI)));
                 }
@@ -281,7 +289,7 @@ namespace AxoPet.Views
                 }
 
                 dc.Pop(); // Scale
-                if (Math.Abs(_sim.RotationAngle) > 0.0001) dc.Pop(); // Rotate
+                if (pushedRotate) dc.Pop(); // Rotate
                 dc.Pop(); // Translate
             }
 

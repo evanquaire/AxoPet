@@ -47,19 +47,19 @@ namespace AxoPet
         private bool _wasPausedBySystem;
         private bool IsAppPausedBySystem => _isSystemSleeping || _isScreenLocked || _isScreensaverActive || _isSessionInactive;
 
-        private bool _isClickThrough = PetPreferences.Shared.IsClickThrough;
-        private bool _hotKeysEnabled = PetPreferences.Shared.AreHotKeysEnabled;
-        private UIScalePreset _uiScale = PetPreferences.Shared.UIScale;
+        private bool _isClickThrough;
+        private bool _hotKeysEnabled = true;
+        private UIScalePreset _uiScale = UIScalePreset.Normal;
 
         // V2 Productivity state
-        private PomodoroPreset _pomodoroPreset = PetPreferences.Shared.PomodoroPreset;
-        private int _pomodoroCustomMinutes = PetPreferences.Shared.PomodoroCustomMinutes;
+        private PomodoroPreset _pomodoroPreset = PomodoroPreset.Classic25;
+        private int _pomodoroCustomMinutes = 25;
         private PomodoroPhase _pomodoroPhase = PomodoroPhase.Idle;
         private bool _pomodoroRunning;
-        private int _pomodoroRemainingSeconds = PetPreferences.Shared.PomodoroCustomMinutes * 60;
+        private int _pomodoroRemainingSeconds = 25 * 60;
 
-        private bool _hydrationEnabled = PetPreferences.Shared.IsHydrationEnabled;
-        private HydrationInterval _hydrationInterval = PetPreferences.Shared.HydrationInterval;
+        private bool _hydrationEnabled = true;
+        private HydrationInterval _hydrationInterval = HydrationInterval.Hour1;
         private double _secondsSinceHydration;
 
         protected override void OnStartup(StartupEventArgs e)
@@ -87,6 +87,16 @@ namespace AxoPet
                     Shutdown(0);
                     return;
                 }
+
+                var prefs = PetPreferences.Shared;
+                _isClickThrough = prefs.IsClickThrough;
+                _hotKeysEnabled = prefs.AreHotKeysEnabled;
+                _uiScale = prefs.UIScale;
+                _pomodoroPreset = prefs.PomodoroPreset;
+                _pomodoroCustomMinutes = prefs.PomodoroCustomMinutes;
+                _pomodoroRemainingSeconds = _pomodoroCustomMinutes * 60;
+                _hydrationEnabled = prefs.IsHydrationEnabled;
+                _hydrationInterval = prefs.HydrationInterval;
 
                 double dpiScale = Win32Native.GetPrimaryDpiScale();
                 var workingAreas = GetMonitorWorkingAreas();
