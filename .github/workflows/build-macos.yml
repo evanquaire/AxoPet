@@ -22,10 +22,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Build AxoPet.app (Release)
+      - name: Build AxoPet.app (Universal Release)
         run: |
           chmod +x scripts/build_app.sh
-          ./scripts/build_app.sh
+          ./scripts/build_app.sh --universal
 
       - name: Package AxoPet-macOS.zip
         run: |

@@ -36,13 +36,13 @@
 2. **Installer :**
    - Glisse **`AxoPet.app`** dans ton dossier **Applications**.
 3. **Premier lancement (sécurité Gatekeeper) :**
-   - Comme l'application n'est pas signée via un compte Apple Developer payant, macOS peut bloquer le premier double-clic (*« impossible d'ouvrir car le développeur ne peut pas être vérifié »*).
-   - **Méthode simple :** fais **Clic droit** sur `AxoPet.app` → **Ouvrir** → clique sur **Ouvrir** dans la fenêtre de confirmation.
-   - **Sur macOS Sequoia (15+) ou si l'avertissement persiste :** ouvre le **Terminal** et exécute une seule fois :
+   - Comme l'application est gratuite et non notarisée via un compte Apple Developer payant (99 $/an), macOS affiche au premier lancement *« AxoPet est endommagé et ne peut pas être ouvert »* ou *« développeur non vérifié »* (c'est l'attribut de quarantaine automatique appliqué à tout `.app` téléchargé depuis Internet).
+   - **Solution rapide (1 seule fois) :** ouvre le **Terminal** et exécute :
      ```bash
      xattr -cr /Applications/AxoPet.app
      open /Applications/AxoPet.app
      ```
+   - *(Tu peux aussi essayer **Clic droit** sur `AxoPet.app` → **Ouvrir** → **Ouvrir** sur macOS Ventura/Sonoma.)*
 4. **Utiliser AxoPet au quotidien :**
    - Ton axolotl nage immédiatement sur ton écran et son icône apparaît dans la **barre de menus** en haut à droite.
    - **Clic** sur l'icône (ou `⌃⌥ A`) : ouvrir / fermer le panneau de contrôle.
