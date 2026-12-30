@@ -122,7 +122,7 @@ AxoPet est écrit **100 % nativement** sans aucune dépendance externe (Swift/Ap
 Prérequis : **Command Line Tools Xcode** (`xcode-select --install`)
 
 ```bash
-git clone https://github.com/TON-PSEUDO/AxoPet.git
+git clone https://github.com/evanquaire/AxoPet.git
 cd AxoPet
 
 # Compiler le bundle AxoPet.app (Release optimisée -O -whole-module-optimization)
@@ -136,7 +136,7 @@ open AxoPet.app
 Prérequis : **[.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)**
 
 ```powershell
-git clone https://github.com/TON-PSEUDO/AxoPet.git
+git clone https://github.com/evanquaire/AxoPet.git
 cd AxoPet
 
 # Version portable autonome (recommandée, zéro prérequis sur le PC cible)
