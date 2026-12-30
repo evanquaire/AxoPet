@@ -4,6 +4,53 @@
 
 ---
 
+## 📥 Télécharger et lancer AxoPet
+
+### 🪟 Sur Windows (10 / 11 — 64 bits)
+
+1. **Télécharger l'application :**
+   - Va dans la section **Releases** du dépôt (ou dans l'onglet **Actions** → dernier build **Build AxoPet (Windows)** → **Artifacts**).
+   - Télécharge **`AxoPet-Windows-Portable.zip`** *(recommandé : autonome, aucun logiciel à installer)*.
+     - *(Optionnel : `AxoPet-Windows-Light.zip` est plus léger, mais nécessite [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).)*
+2. **Extraire l'archive :**
+   - Fais un **clic droit** sur le `.zip` → **Extraire tout…** dans un dossier permanent (ex. `C:\Users\TonNom\AxoPet\`).
+   - ⚠️ **Important :** ne lance pas `AxoPet.exe` directement depuis l'aperçu du `.zip`, et garde bien le dossier `assets\` dans le même dossier que `AxoPet.exe`.
+3. **Premier lancement :**
+   - Double-clique sur **`AxoPet.exe`**.
+   - Si Windows affiche l'avertissement *« Windows a protégé votre ordinateur »* (application indépendante non signée commercialement) : clique sur **Informations complémentaires** puis **Exécuter quand même**.
+4. **Utiliser AxoPet au quotidien :**
+   - Ton axolotl apparaît immédiatement sur l'écran et une petite icône rose apparaît dans la **zone de notification** en bas à droite (clique sur la flèche `^` près de l'horloge si besoin).
+   - **Clic gauche** sur l'icône (ou `Ctrl + Alt + A`) : ouvrir / fermer le panneau de contrôle.
+   - **Clic droit** sur l'icône ou sur l'axolotl : menu rapide et bouton **Quitter AxoPet**.
+   - Tes données et cosmétiques sont sauvegardés automatiquement dans `%APPDATA%\AxoPet\settings.json`.
+   - *(Optionnel — Lancer au démarrage de Windows :)* appuie sur `Win + R`, tape `shell:startup`, puis place un **raccourci** vers `AxoPet.exe` dans le dossier qui s'ouvre.
+
+---
+
+### 🍎 Sur macOS (13 Ventura ou supérieur)
+
+1. **Télécharger l'application :**
+   - Va dans la section **Releases** du dépôt (ou dans l'onglet **Actions** → dernier build **Build AxoPet (macOS)** → **Artifacts**).
+   - Télécharge **`AxoPet-macOS.zip`** et double-clique dessus pour le décompresser.
+   - *(Tu peux aussi la compiler en 10 secondes sur ton Mac — voir la section [Compiler depuis les sources](#️-compiler-depuis-les-sources).)*
+2. **Installer :**
+   - Glisse **`AxoPet.app`** dans ton dossier **Applications**.
+3. **Premier lancement (sécurité Gatekeeper) :**
+   - Comme l'application n'est pas signée via un compte Apple Developer payant, macOS peut bloquer le premier double-clic (*« impossible d'ouvrir car le développeur ne peut pas être vérifié »*).
+   - **Méthode simple :** fais **Clic droit** sur `AxoPet.app` → **Ouvrir** → clique sur **Ouvrir** dans la fenêtre de confirmation.
+   - **Sur macOS Sequoia (15+) ou si l'avertissement persiste :** ouvre le **Terminal** et exécute une seule fois :
+     ```bash
+     xattr -cr /Applications/AxoPet.app
+     open /Applications/AxoPet.app
+     ```
+4. **Utiliser AxoPet au quotidien :**
+   - Ton axolotl nage immédiatement sur ton écran et son icône apparaît dans la **barre de menus** en haut à droite.
+   - **Clic** sur l'icône (ou `⌃⌥ A`) : ouvrir / fermer le panneau de contrôle.
+   - **Clic droit** sur l'axolotl : menu rapide et bouton **Quitter AxoPet**.
+   - *(Optionnel — Lancer au démarrage du Mac :)* **Réglages Système → Général → Ouverture → Ouvrir avec la session** → clique sur **`+`** et choisis `AxoPet.app`.
+
+---
+
 ## ✨ Fonctionnalités
 
 ### 🌊 Vie autonome & multi-écran
@@ -69,12 +116,15 @@ AxoPet est écrit **100 % nativement** sans aucune dépendance externe (Swift/Ap
 
 ---
 
-## 🛠️ Prérequis, Compilation & Lancement
+## 🛠️ Compiler depuis les sources
 
 ### 🍎 macOS (13 Ventura ou supérieur)
-Prérequis : **Command Line Tools Xcode** (`swiftc`)
+Prérequis : **Command Line Tools Xcode** (`xcode-select --install`)
 
 ```bash
+git clone https://github.com/TON-PSEUDO/AxoPet.git
+cd AxoPet
+
 # Compiler le bundle AxoPet.app (Release optimisée -O -whole-module-optimization)
 ./scripts/build_app.sh
 
@@ -83,21 +133,23 @@ open AxoPet.app
 ```
 
 ### 🪟 Windows (10 / 11 — 64 bits)
-Prérequis pour compiler localement : **[.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)**
+Prérequis : **[.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)**
 
 ```powershell
-# Version légère (nécessite .NET 8 Desktop Runtime)
-.\Windows\build_windows.ps1
+git clone https://github.com/TON-PSEUDO/AxoPet.git
+cd AxoPet
 
-# Version portable autonome (zéro prérequis sur le PC cible)
+# Version portable autonome (recommandée, zéro prérequis sur le PC cible)
 .\Windows\build_windows.ps1 -SelfContained
+
+# Ou version légère (nécessite .NET 8 Desktop Runtime)
+.\Windows\build_windows.ps1
 ```
 
-> **Compilation automatique sans PC Windows (GitHub Actions) :**  
-> Le workflow [.github/workflows/build-windows.yml](.github/workflows/build-windows.yml) compile automatiquement `AxoPet.exe` sur `windows-latest` dès qu'un commit touche `Windows/` ou `assets/` (ou via l'onglet **Actions → Run workflow** sur GitHub) et fournit les archives prêtes à l'emploi (`AxoPet-Windows-Portable` et `AxoPet-Windows-Light`).
+L'exécutable prêt à lancer est généré dans `Windows\dist\AxoPet-Windows-Portable\AxoPet.exe` (ou `Windows\dist\AxoPet-Windows\AxoPet.exe`).
 
-- Les réglages Windows sont sauvegardés automatiquement dans `%APPDATA%\AxoPet\settings.json`.
-- L'icône apparaît dans la zone de notification (System Tray) : **clic gauche** pour ouvrir/fermer le panneau flottant, **clic droit** pour le menu rapide.
+> **Builds automatiques GitHub Actions :**  
+> Les workflows [.github/workflows/build-windows.yml](.github/workflows/build-windows.yml) et [.github/workflows/build-macos.yml](.github/workflows/build-macos.yml) compilent automatiquement `AxoPet.exe` et `AxoPet.app` à chaque mise à jour (ou manuellement via **Actions → Run workflow**).
 
 ---
 
