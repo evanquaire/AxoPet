@@ -1,0 +1,11 @@
+* text=auto
+
+# Keep shell scripts LF and PowerShell scripts CRLF
+*.sh text eol=lf
+*.ps1 text eol=crlf
+
+# Binary assets
+*.png binary
+*.wav binary
+*.kra binary
+*.ico binary

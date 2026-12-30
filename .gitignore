@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+.build/
+.swiftpm/
+AxoPet.app/
+
+# Windows / .NET
+Windows/bin/
+Windows/obj/
+Windows/dist/
+dist/
+*.user
+*.suo
+
+# IDE / Editors
+.vscode/
+.idea/
+*.swp
+
+# Krita temporary backup & autosave files
+assets/*-autosave.kra
+assets/*.kra~

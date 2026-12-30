@@ -1,0 +1,53 @@
+{
+  "image": "nav_icons.png",
+  "sheetWidth": 80,
+  "sheetHeight": 16,
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "columns": 5,
+  "rows": 1,
+  "fps": 8,
+  "frameCount": 5,
+  "frames": [
+    {
+      "frame": 0,
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "frame": 1,
+      "index": 1,
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "frame": 2,
+      "index": 2,
+      "x": 32,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "frame": 3,
+      "index": 3,
+      "x": 48,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "frame": 4,
+      "index": 4,
+      "x": 64,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    }
+  ]
+}

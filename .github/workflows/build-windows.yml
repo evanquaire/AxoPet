@@ -1,0 +1,63 @@
+name: Build AxoPet (Windows)
+
+on:
+  push:
+    paths:
+      - 'Windows/**'
+      - 'assets/**'
+      - '.github/workflows/build-windows.yml'
+  pull_request:
+    paths:
+      - 'Windows/**'
+      - 'assets/**'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build & Verify (Release)
+        run: dotnet build Windows/AxoPet.csproj -c Release -warnaserror:CS8600,CS8602,CS8604
+
+      - name: Publish Portable Self-Contained (win-x64)
+        run: |
+          dotnet publish Windows/AxoPet.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
+            -o dist/AxoPet-Windows-Portable
+
+      - name: Publish Lightweight Framework-Dependent (win-x64)
+        run: |
+          dotnet publish Windows/AxoPet.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained false `
+            -p:PublishSingleFile=true `
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
+            -o dist/AxoPet-Windows-Light
+
+      - name: Upload AxoPet Portable Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AxoPet-Windows-Portable
+          path: dist/AxoPet-Windows-Portable
+
+      - name: Upload AxoPet Lightweight Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AxoPet-Windows-Light
+          path: dist/AxoPet-Windows-Light

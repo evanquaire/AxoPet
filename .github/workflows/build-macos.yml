@@ -1,0 +1,39 @@
+name: Build AxoPet (macOS)
+
+on:
+  push:
+    paths:
+      - 'Sources/**'
+      - 'assets/**'
+      - 'scripts/build_app.sh'
+      - '.github/workflows/build-macos.yml'
+  pull_request:
+    paths:
+      - 'Sources/**'
+      - 'assets/**'
+      - 'scripts/build_app.sh'
+      - '.github/workflows/build-macos.yml'
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build AxoPet.app (Release)
+        run: |
+          chmod +x scripts/build_app.sh
+          ./scripts/build_app.sh
+
+      - name: Package AxoPet-macOS.zip
+        run: |
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent AxoPet.app dist/AxoPet-macOS.zip
+
+      - name: Upload AxoPet macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AxoPet-macOS
+          path: dist/AxoPet-macOS.zip
