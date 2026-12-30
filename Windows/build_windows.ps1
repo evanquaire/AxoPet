@@ -28,8 +28,7 @@ if ($SelfContained) {
         -c Release `
         -r win-x64 `
         --self-contained true `
-        -p:PublishSingleFile=true `
-        -p:IncludeNativeLibrariesForSelfExtract=true `
+        -p:PublishSingleFile=false `
         -p:DebugType=None `
         -p:DebugSymbols=false `
         -o $OutDir
@@ -38,7 +37,7 @@ if ($SelfContained) {
         -c Release `
         -r win-x64 `
         --self-contained false `
-        -p:PublishSingleFile=true `
+        -p:PublishSingleFile=false `
         -p:DebugType=None `
         -p:DebugSymbols=false `
         -o $OutDir

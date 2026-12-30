@@ -12,7 +12,12 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>6.0.0</Version>
+    <AssemblyVersion>6.0.0.0</AssemblyVersion>
+    <FileVersion>6.0.0.0</FileVersion>
     <Product>AxoPet</Product>
+    <Company>Evan Quaire</Company>
+    <Authors>Evan Quaire</Authors>
+    <Copyright>Copyright (c) 2026 Evan Quaire</Copyright>
     <Description>Compagnon axolotl pixel art discret pour bureau Windows</Description>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <LangVersion>12.0</LangVersion>

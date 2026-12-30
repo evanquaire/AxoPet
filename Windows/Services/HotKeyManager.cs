@@ -95,14 +95,22 @@ namespace AxoPet.Services
         private void EnsureMessageWindow()
         {
             if (_messageWindow != null) return;
-            var parameters = new HwndSourceParameters("AxoPetHotKeySink")
+            try
             {
-                Width = 0,
-                Height = 0,
-                ParentWindow = new IntPtr(-3) // HWND_MESSAGE
-            };
-            _messageWindow = new HwndSource(parameters);
-            _messageWindow.AddHook(WndProc);
+                var parameters = new HwndSourceParameters("AxoPetHotKeySink")
+                {
+                    Width = 0,
+                    Height = 0,
+                    WindowStyle = 0,
+                    ParentWindow = new IntPtr(-3) // HWND_MESSAGE
+                };
+                _messageWindow = new HwndSource(parameters);
+                _messageWindow.AddHook(WndProc);
+            }
+            catch
+            {
+                _messageWindow = null;
+            }
         }
 
         public void RegisterAll()

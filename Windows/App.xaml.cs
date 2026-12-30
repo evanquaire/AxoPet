@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Windows;
@@ -65,33 +66,75 @@ namespace AxoPet
         {
             base.OnStartup(e);
 
-            _singleInstanceMutex = new Mutex(true, "Local\\AxoPet_Windows_SingleInstance", out bool createdNew);
-            if (!createdNew)
+            DispatcherUnhandledException += (_, args) =>
             {
-                Shutdown(0);
-                return;
+                LogCrash("DispatcherUnhandledException", args.Exception);
+                args.Handled = true;
+            };
+            AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+            {
+                if (args.ExceptionObject is Exception ex)
+                {
+                    LogCrash("UnhandledException", ex);
+                }
+            };
+
+            try
+            {
+                _singleInstanceMutex = new Mutex(true, "Local\\AxoPet_Windows_SingleInstance", out bool createdNew);
+                if (!createdNew)
+                {
+                    Shutdown(0);
+                    return;
+                }
+
+                double dpiScale = Win32Native.GetPrimaryDpiScale();
+                var workingAreas = GetMonitorWorkingAreas();
+                _simulation = new PetSimulation(workingAreas, dpiScale);
+                _simulation.OnStatsChanged += () => Dispatcher.BeginInvoke(new Action(() => SyncUi()));
+
+                RebuildOverlayWindows();
+                SetupFloatingPanels();
+                SetupTrayIcon();
+                SetupHotKeys();
+                SubscribeSystemEvents();
+
+                _lastTickTime = _clock.Elapsed.TotalSeconds;
+                StartLoop(1.0 / 60.0);
+                UpdateProductivityTimerState();
+                StartForegroundAndGuardTimer();
+
+                // Force initial render immediately on startup
+                foreach (var win in _overlayWindows)
+                {
+                    win.CanvasElement.InvalidateVisual();
+                }
             }
-
-            double dpiScale = Win32Native.GetPrimaryDpiScale();
-            var workingAreas = GetMonitorWorkingAreas();
-            _simulation = new PetSimulation(workingAreas, dpiScale);
-            _simulation.OnStatsChanged += () => Dispatcher.BeginInvoke(new Action(() => SyncUi()));
-
-            RebuildOverlayWindows();
-            SetupFloatingPanels();
-            SetupTrayIcon();
-            SetupHotKeys();
-            SubscribeSystemEvents();
-
-            _lastTickTime = _clock.Elapsed.TotalSeconds;
-            StartLoop(1.0 / 60.0);
-            UpdateProductivityTimerState();
-            StartForegroundAndGuardTimer();
-
-            if (Win32Native.IsWorkstationDesktopLocked())
+            catch (Exception ex)
             {
-                _isScreenLocked = true;
-                RefreshSystemPauseState();
+                LogCrash("StartupError", ex);
+                MessageBox.Show(
+                    $"AxoPet n'a pas pu démarrer :\n\n{ex.Message}\n\nUn journal détaillé a été enregistré dans %APPDATA%\\AxoPet\\crash.log",
+                    "AxoPet — Erreur au démarrage",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error
+                );
+                Shutdown(1);
+            }
+        }
+
+        private static void LogCrash(string kind, Exception ex)
+        {
+            try
+            {
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AxoPet");
+                Directory.CreateDirectory(dir);
+                string logPath = Path.Combine(dir, "crash.log");
+                File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {kind}\n{ex}\n\n");
+            }
+            catch
+            {
+                // Ignore logging errors
             }
         }
 
@@ -555,7 +598,6 @@ namespace AxoPet
                 else if (e.Mode == PowerModes.Resume)
                 {
                     _isSystemSleeping = false;
-                    _isScreenLocked = Win32Native.IsWorkstationDesktopLocked();
                     RefreshSystemPauseState();
                 }
             }));
@@ -585,7 +627,6 @@ namespace AxoPet
                     case SessionSwitchReason.RemoteConnect:
                     case SessionSwitchReason.SessionLogon:
                         _isSessionInactive = false;
-                        _isScreenLocked = Win32Native.IsWorkstationDesktopLocked();
                         break;
                 }
                 RefreshSystemPauseState();
@@ -637,11 +678,9 @@ namespace AxoPet
             _foregroundAndScreenGuardTimer.Tick += (_, _) =>
             {
                 bool ssRunning = Win32Native.IsScreensaverRunning();
-                bool deskLocked = Win32Native.IsWorkstationDesktopLocked();
-                if (ssRunning != _isScreensaverActive || (deskLocked && !_isScreenLocked))
+                if (ssRunning != _isScreensaverActive)
                 {
                     _isScreensaverActive = ssRunning;
-                    if (deskLocked) _isScreenLocked = true;
                     RefreshSystemPauseState();
                 }
 
@@ -677,13 +716,8 @@ namespace AxoPet
 
         private void TickProductivity()
         {
-            if (IsAppPausedBySystem || Win32Native.IsWorkstationDesktopLocked())
+            if (IsAppPausedBySystem)
             {
-                if (!_isScreenLocked && Win32Native.IsWorkstationDesktopLocked())
-                {
-                    _isScreenLocked = true;
-                    RefreshSystemPauseState();
-                }
                 return;
             }
 
